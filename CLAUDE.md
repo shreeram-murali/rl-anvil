@@ -241,6 +241,16 @@ Work one step at a time; the user decides when to move to the next.
   1e65dd41, LL ae5c6075, Wall@800k 8e44af7d); sweeps `greedy_bandit_explore.yaml`,
   `wall_bandit_explore.yaml`. notes/main.tex section "Choosing the greediness
   automatically" (tab:adaptive, figures adaptive_greedy.pdf, entropy_rule.pdf).
+- 2026-11-26 results (explore-first bandit, 5 seeds): no better than the plain bandit.
+  CartPole / LunarLander: returns differ from the first checkpoint, so it is a no-op
+  (191 vs 224, 201 vs 203 = 5-seed noise). MountainCar -125 +- 19 (3/5): switches on at
+  26-32k (first flag in training); 4 seeds solve earlier (104-196k) but seed 3 never
+  does (cov 73%, ~20% greedy steps with a useless task Q). Wall 0.84, 5/5, switch at
+  176-328k, goal 504-656k (median 600k) ~ plain bandit / plain SUN, slower than
+  sticky 0.002 (475k). Cause: the first reward comes long before the task Q can use
+  it, and episode returns stay ~constant, so the bandit can't rank arms. Conclusion:
+  sticky p=0.002 is the robust default; the bandit = no-tuning option (good on
+  LunarLander), not an improvement. Proposed next: scaling / pseudocount for pixels.
 - Next: analyse the pilot (`test` vs greedy value per env and mode), widen to all envs /
   more seeds for the promising modes, then `task_baseline.yaml` for the other methods,
   then other simple modifications (eps floor, score variants, rho), then harder envs.
